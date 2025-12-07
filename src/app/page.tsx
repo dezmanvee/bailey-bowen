@@ -6,13 +6,28 @@ import { LatestPost } from "~/app/_components/post";
 import { auth } from "~/server/better-auth";
 import { getSession } from "~/server/better-auth/server";
 import { api, HydrateClient } from "~/trpc/server";
+import { db } from "~/server/db";
 
 export default async function Home() {
-  const hello = await api.post.hello({ text: "from tRPC" });
+  const firstStudent = await db.student.findFirst();
+  const currentTerm = await db.term.findFirst({
+    where: { session: { isCurrent: true } },
+  });
+
+  const hello =
+    firstStudent && currentTerm
+      ? await api.report.getStudentReport({
+          studentId: firstStudent.id,
+          termId: currentTerm.id,
+        })
+      : null;
   const session = await getSession();
 
-  if (session) {
-    void api.post.getLatest.prefetch();
+  if (session && firstStudent && currentTerm) {
+    void api.report.getStudentReport.prefetch({
+      studentId: firstStudent.id,
+      termId: currentTerm.id,
+    });
   }
 
   return (
@@ -48,7 +63,7 @@ export default async function Home() {
           </div>
           <div className="flex flex-col items-center gap-2">
             <p className="text-2xl text-white">
-              {hello ? hello.greeting : "Loading tRPC query..."}
+              {hello ? "Loaded student report" : "No student/term found"}
             </p>
 
             <div className="flex flex-col items-center justify-center gap-4">

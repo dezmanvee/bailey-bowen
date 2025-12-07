@@ -1,4 +1,4 @@
-import { postRouter } from "~/server/api/routers/post";
+import { reportRouter } from "~/server/api/routers/report";
 import { createCallerFactory, createTRPCRouter } from "~/server/api/trpc";
 
 /**
@@ -7,7 +7,7 @@ import { createCallerFactory, createTRPCRouter } from "~/server/api/trpc";
  * All routers added in /api/routers should be manually added here.
  */
 export const appRouter = createTRPCRouter({
-  post: postRouter,
+  report: reportRouter,
 });
 
 // export type definition of API
@@ -17,7 +17,7 @@ export type AppRouter = typeof appRouter;
  * Create a server-side caller for the tRPC API.
  * @example
  * const trpc = createCaller(createContext);
- * const res = await trpc.post.all();
- *       ^? Post[]
+ * const res = await trpc.report.getStudentReport({ studentId: '123', termId: '2023-2024-1' });
+ *       ^? ReportCard
  */
 export const createCaller = createCallerFactory(appRouter);
